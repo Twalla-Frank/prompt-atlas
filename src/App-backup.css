@@ -1,0 +1,334 @@
+
+/* PROMPT ATLAS — DISCOVERY LIBRARY */
+
+.library {
+  max-width: 1200px;
+  margin: auto;
+  padding: 90px 25px 120px;
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.section-heading h2 {
+  font-size: clamp(30px, 5vw, 43px);
+  margin: 15px 0;
+  letter-spacing: -1.5px;
+}
+
+.section-heading p {
+  color: #929bb2;
+  line-height: 1.7;
+}
+
+.category-list {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 90px;
+}
+
+.category {
+  background: #151a2c;
+  border: 1px solid #ffffff18;
+  color: #aeb7d0;
+  padding: 12px 19px;
+  border-radius: 30px;
+  font-size: 13px;
+}
+
+.category.active {
+  background: linear-gradient(135deg, #7457ff, #a855f7);
+  color: white;
+  border-color: transparent;
+}
+
+.category:hover {
+  border-color: #a78bfa;
+}
+
+.prompt-heading {
+  margin-bottom: 35px;
+}
+
+.prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.prompt-card {
+  background: linear-gradient(145deg, #171d32, #101526);
+  border: 1px solid #ffffff14;
+  padding: 28px;
+  border-radius: 17px;
+  min-height: 235px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.prompt-card:hover {
+  transform: translateY(-7px);
+  border-color: #8b5cf6;
+}
+
+.prompt-category {
+  color: #b9a7ff;
+  background: #8b5cf622;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  margin-bottom: 20px;
+}
+
+.prompt-card h3 {
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.prompt-card p {
+  color: #929bb2;
+  line-height: 1.7;
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+.copy-button {
+  margin-top: auto;
+  font-size: 12px;
+  padding: 10px 15px;
+}
+
+.empty {
+  text-align: center;
+  color: #aeb7d0;
+  padding: 40px;
+}
+
+footer {
+  border-top: 1px solid #ffffff15;
+  text-align: center;
+  padding: 55px 20px;
+}
+
+footer h3 {
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+footer p {
+  color: #929bb2;
+  margin-bottom: 20px;
+}
+
+footer small {
+  color: #68728d;
+}
+
+@media (max-width: 850px) {
+  .prompt-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .prompt-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .library {
+    padding: 60px 18px;
+  }
+}
+
+/* PROMPT ATLAS STUDIO */
+
+.prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: auto;
+}
+
+.studio-button {
+  background: #242b42;
+  border: 1px solid #8b5cf655;
+  color: #c4b5fd;
+  padding: 10px 15px;
+  font-size: 12px;
+}
+
+.studio-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #050714ef;
+  backdrop-filter: blur(12px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.studio-panel {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #12192c;
+  border: 1px solid #8b5cf655;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 20px 80px #00000080;
+}
+
+.studio-panel h2 {
+  font-size: 30px;
+  margin: 15px 0;
+}
+
+.studio-panel p {
+  color: #929bb2;
+  margin-bottom: 25px;
+}
+
+.studio-panel label {
+  display: block;
+  color: #b9a7ff;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.studio-panel textarea {
+  width: 100%;
+  background: #090e1c;
+  border: 1px solid #ffffff25;
+  color: white;
+  border-radius: 12px;
+  padding: 18px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.8;
+  resize: vertical;
+  outline: none;
+}
+
+.studio-panel textarea:focus {
+  border-color: #8b5cf6;
+}
+
+.close-studio {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 9px 13px;
+  background: #242b42;
+}
+
+.studio-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.studio-panel small {
+  color: #929bb2;
+}
+/* PROMPT ATLAS — STUDIO UPGRADE */
+
+.studio-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(3, 7, 18, 0.85);
+  backdrop-filter: blur(12px);
+}
+
+.studio-panel {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 38px;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 22px;
+  background: #111827;
+  color: #f8fafc;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+}
+
+.studio-panel h2 {
+  margin: 18px 0 10px;
+  font-size: 30px;
+}
+
+.studio-panel p {
+  color: #a1a1aa;
+  line-height: 1.7;
+}
+
+.studio-panel label {
+  display: block;
+  margin: 25px 0 10px;
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.studio-panel textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid #374151;
+  border-radius: 12px;
+  background: #080e1b;
+  color: #f8fafc;
+  font: inherit;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.studio-panel textarea:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+.close-studio {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  border: none;
+  background: transparent;
+  color: #d1d5db;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.studio-panel small {
+  display: block;
+  margin-top: 25px;
+  color: #818cf8;
+  letter-spacing: 1px;
+}
