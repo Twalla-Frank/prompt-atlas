@@ -1,0 +1,138 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #080c1a;
+  color: #f1f5f9;
+  line-height: 1.5;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 20px;
+  color: white;
+  background: linear-gradient(135deg, #7457ff, #a855f7);
+}
+
+a {
+  color: #aeb7d0;
+  text-decoration: none;
+}
+
+a:hover {
+  color: white;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px;
+  border-bottom: 1px solid #ffffff15;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #080c1aee;
+  backdrop-filter: blur(10px);
+}
+
+.navbar h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+
+.tag {
+  display: inline-block;
+  color: #b9a7ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.hero {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 110px 25px 70px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 7vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin: 20px 0;
+}
+
+.hero h1 span {
+  background: linear-gradient(135deg, #7457ff, #d946ef);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero p {
+  color: #929bb2;
+  font-size: 18px;
+  line-height: 1.7;
+  max-width: 620px;
+  margin: 0 auto 35px;
+}
+
+.search {
+  display: flex;
+  gap: 10px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.search input {
+  flex: 1;
+  padding: 15px 18px;
+  background: #101526;
+  border: 1px solid #ffffff25;
+  border-radius: 10px;
+  color: white;
+  font: inherit;
+  outline: none;
+}
+
+.search input:focus {
+  border-color: #8b5cf6;
+}
+
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 50px;
+  margin-top: 60px;
+}
+
+.stats strong {
+  display: block;
+  font-size: 32px;
+}
+
+.stats small {
+  color: #929bb2;
+}
+
+#explore {
+  text-align: center;
+  padding: 70px 25px;
+}
+
+#explore h2 {
+  font-size: clamp(28px, 5vw, 40px);
+  margin: 15px 0;
+}
+
+#explore p {
+  color: #929bb2;
+}
