@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./App.css";
+import "./features.css";
 
 const categories = [
   "All",
@@ -60,6 +61,35 @@ const prompts = [
   { id: 42, title: "Build a Meaningful Life Vision", category: "Personal Growth", description: "Turn your long-term aspirations into practical goals.", prompt: "Act as a personal development coach. Help me define a meaningful life vision, identify my priorities and translate them into realistic goals and weekly actions." }
 ];
 
+const bgImages = [
+  "https://picsum.photos/seed/atlas-peaks/1600/900",
+  "https://picsum.photos/seed/atlas-coast/1600/900",
+  "https://picsum.photos/seed/atlas-forest/1600/900",
+  "https://picsum.photos/seed/atlas-city/1600/900",
+  "https://picsum.photos/seed/atlas-desert/1600/900",
+  "https://picsum.photos/seed/atlas-sky/1600/900"
+];
+
+const defaultSettings = {
+  autoBg: true,
+  interval: 20,
+  dim: 0.6,
+  theme: "dark",
+  sort: "default",
+  bg: 0
+};
+
+function loadSettings() {
+  try {
+    return {
+      ...defaultSettings,
+      ...JSON.parse(localStorage.getItem("prompt-atlas-settings") || "{}")
+    };
+  } catch {
+    return defaultSettings;
+  }
+}
+
 function App() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
@@ -70,6 +100,10 @@ function App() {
   const [generatorCategory, setGeneratorCategory] = useState("Personal Growth");
   const [menuOpen, setMenuOpen] = useState(false);
   const [showFavourites, setShowFavourites] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [toast, setToast] = useState("");
+  const [settings, setSettings] = useState(loadSettings);
+  const [bgIndex, setBgIndex] = useState(() => loadSettings().bg || 0);
 
   const [favourites, setFavourites] = useState(() => {
     try {
@@ -79,9 +113,44 @@ function App() {
     }
   });
 
+  const [myPrompts, setMyPrompts] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("prompt-atlas-my-prompts") || "[]");
+    } catch {
+      return [];
+    }
+  });
+
+  const updateSetting = (key, value) =>
+    setSettings((current) => ({ ...current, [key]: value }));
+
   useEffect(() => {
     localStorage.setItem("prompt-atlas-favourites", JSON.stringify(favourites));
   }, [favourites]);
+
+  useEffect(() => {
+    localStorage.setItem("prompt-atlas-my-prompts", JSON.stringify(myPrompts));
+  }, [myPrompts]);
+
+  useEffect(() => {
+    localStorage.setItem("prompt-atlas-settings", JSON.stringify(settings));
+    document.documentElement.setAttribute("data-theme", settings.theme);
+  }, [settings]);
+
+  useEffect(() => {
+    if (!settings.autoBg) return;
+    const timer = setInterval(
+      () => setBgIndex((i) => (i + 1) % bgImages.length),
+      settings.interval * 1000
+    );
+    return () => clearInterval(timer);
+  }, [settings.autoBg, settings.interval]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 2200);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const toggleFavourite = (id) => {
     setFavourites((current) =>
@@ -91,7 +160,9 @@ function App() {
     );
   };
 
-  const filteredPrompts = prompts.filter((item) => {
+  const allPrompts = [...myPrompts, ...prompts];
+
+  const filteredPrompts = allPrompts.filter((item) => {
     const matchesCategory =
       activeCategory === "All" || item.category === activeCategory;
 
@@ -107,18 +178,25 @@ function App() {
     );
   });
 
+  const sortedPrompts = [...filteredPrompts];
+  if (settings.sort === "az") {
+    sortedPrompts.sort((a, b) => a.title.localeCompare(b.title));
+  } else if (settings.sort === "za") {
+    sortedPrompts.sort((a, b) => b.title.localeCompare(a.title));
+  }
+
   const copyPrompt = async (prompt) => {
     try {
       await navigator.clipboard.writeText(prompt);
-      alert("Prompt copied successfully!");
+      setToast("Prompt copied");
     } catch {
-      alert("Copy failed. Please select and copy the prompt manually.");
+      setToast("Copy failed. Select the text and copy it manually.");
     }
   };
 
   const generatePrompt = () => {
     if (!generatorGoal.trim()) {
-      alert("Please describe what you want AI to do.");
+      setToast("Describe what you want AI to do first.");
       return;
     }
 
@@ -140,8 +218,47 @@ Deliver a high-quality response that directly achieves my objective.`;
     setGeneratedPrompt(result);
   };
 
+  const saveGenerated = () => {
+    const goal = generatorGoal.trim();
+    const title = goal.length > 45 ? goal.slice(0, 45) + "…" : goal || "My prompt";
+    setMyPrompts((current) => [
+      {
+        id: `my-${Date.now()}`,
+        title,
+        category: generatorCategory,
+        description: "Saved by you",
+        prompt: generatedPrompt,
+        mine: true
+      },
+      ...current
+    ]);
+    setToast("Saved to your library");
+  };
+
+  const deleteMine = (id) => {
+    setMyPrompts((current) => current.filter((item) => item.id !== id));
+    setFavourites((current) => current.filter((item) => item !== id));
+    setToast("Prompt removed");
+  };
+
+  const chooseBackground = (index) => {
+    setBgIndex(index);
+    updateSetting("bg", index);
+  };
+
   return (
     <div className="app">
+      <div className="bg-layer" aria-hidden="true">
+        {bgImages.map((url, i) => (
+          <div
+            key={url}
+            className={i === bgIndex ? "bg-slide active" : "bg-slide"}
+            style={{ backgroundImage: `url(${url})` }}
+          />
+        ))}
+        <div className="bg-overlay" style={{ opacity: settings.dim }} />
+      </div>
+
       <nav className="navbar">
         <h2>✦ PROMPT ATLAS</h2>
 
@@ -158,6 +275,15 @@ Deliver a high-quality response that directly achieves my objective.`;
           <a href="#categories" onClick={() => setMenuOpen(false)}>Categories</a>
           <a href="#library" onClick={() => setMenuOpen(false)}>Library</a>
           <a href="#generator" onClick={() => setMenuOpen(false)}>Generator</a>
+          <button
+            className="settings-toggle"
+            onClick={() => {
+              setMenuOpen(false);
+              setShowSettings(true);
+            }}
+          >
+            ⚙ Settings
+          </button>
           <button
             onClick={() => {
               setMenuOpen(false);
@@ -203,7 +329,7 @@ Deliver a high-quality response that directly achieves my objective.`;
         </div>
 
         <div className="stats">
-          <div><strong>42</strong><small>Ready-to-use prompts</small></div>
+          <div><strong>{allPrompts.length}</strong><small>Ready-to-use prompts</small></div>
           <div><strong>10</strong><small>Life Explorer categories</small></div>
           <div><strong>∞</strong><small>Possibilities</small></div>
         </div>
@@ -243,9 +369,14 @@ Deliver a high-quality response that directly achieves my objective.`;
             <div className="generated-result">
               <h3>Your generated prompt</h3>
               <pre>{generatedPrompt}</pre>
-              <button onClick={() => copyPrompt(generatedPrompt)}>
-                Copy generated prompt ↗
-              </button>
+              <div className="result-actions">
+                <button onClick={() => copyPrompt(generatedPrompt)}>
+                  Copy generated prompt ↗
+                </button>
+                <button className="studio-button" onClick={saveGenerated}>
+                  Save to my library
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -289,7 +420,7 @@ Deliver a high-quality response that directly achieves my objective.`;
         </div>
 
         <div className="prompt-grid">
-          {filteredPrompts.map((item) => (
+          {sortedPrompts.map((item) => (
             <article className="prompt-card" key={item.id}>
               <div className="prompt-card-top">
                 <span className="prompt-category">{item.category}</span>
@@ -324,12 +455,21 @@ Deliver a high-quality response that directly achieves my objective.`;
                 >
                   Open Studio ✦
                 </button>
+
+                {item.mine && (
+                  <button
+                    className="delete-button"
+                    onClick={() => deleteMine(item.id)}
+                  >
+                    Delete
+                  </button>
+                )}
               </div>
             </article>
           ))}
         </div>
 
-        {filteredPrompts.length === 0 && (
+        {sortedPrompts.length === 0 && (
           <p className="empty">No prompts found. Try another search.</p>
         )}
       </section>
@@ -376,6 +516,131 @@ Deliver a high-quality response that directly achieves my objective.`;
 
             <small>DISCOVER. SHAPE. TAKE ACTION.</small>
           </div>
+        </div>
+      )}
+
+      {showSettings && (
+        <div className="settings-overlay" onClick={() => setShowSettings(false)}>
+          <aside
+            className="settings-panel"
+            role="dialog"
+            aria-label="Settings"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="close-studio"
+              onClick={() => setShowSettings(false)}
+              aria-label="Close settings"
+            >
+              ✕
+            </button>
+
+            <h2>Settings</h2>
+
+            <div className="setting-row">
+              <label>Theme</label>
+              <div className="segmented">
+                <button
+                  className={settings.theme === "dark" ? "seg active" : "seg"}
+                  onClick={() => updateSetting("theme", "dark")}
+                >
+                  Dark
+                </button>
+                <button
+                  className={settings.theme === "light" ? "seg active" : "seg"}
+                  onClick={() => updateSetting("theme", "light")}
+                >
+                  Light
+                </button>
+              </div>
+            </div>
+
+            <div className="setting-row">
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  checked={settings.autoBg}
+                  onChange={(e) => updateSetting("autoBg", e.target.checked)}
+                />
+                Change background picture automatically
+              </label>
+            </div>
+
+            {settings.autoBg ? (
+              <div className="setting-row">
+                <label>Change every</label>
+                <select
+                  value={settings.interval}
+                  onChange={(e) => updateSetting("interval", Number(e.target.value))}
+                >
+                  <option value={10}>10 seconds</option>
+                  <option value={20}>20 seconds</option>
+                  <option value={30}>30 seconds</option>
+                  <option value={60}>1 minute</option>
+                </select>
+              </div>
+            ) : (
+              <div className="setting-row">
+                <label>Choose a background</label>
+                <div className="bg-thumbs">
+                  {bgImages.map((url, i) => (
+                    <button
+                      key={url}
+                      className={i === bgIndex ? "bg-thumb active" : "bg-thumb"}
+                      style={{ backgroundImage: `url(${url})` }}
+                      onClick={() => chooseBackground(i)}
+                      aria-label={`Background ${i + 1}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="setting-row">
+              <label>
+                Background dimming ({Math.round(settings.dim * 100)}%)
+              </label>
+              <input
+                type="range"
+                min="0.2"
+                max="0.9"
+                step="0.05"
+                value={settings.dim}
+                onChange={(e) => updateSetting("dim", Number(e.target.value))}
+              />
+              <small className="setting-hint">
+                Higher keeps the text easier to read over the pictures.
+              </small>
+            </div>
+
+            <div className="setting-row">
+              <label>Sort prompts</label>
+              <select
+                value={settings.sort}
+                onChange={(e) => updateSetting("sort", e.target.value)}
+              >
+                <option value="default">Default</option>
+                <option value="az">A to Z</option>
+                <option value="za">Z to A</option>
+              </select>
+            </div>
+
+            <button
+              className="studio-button reset-settings"
+              onClick={() => {
+                setSettings(defaultSettings);
+                setBgIndex(0);
+              }}
+            >
+              Reset settings
+            </button>
+          </aside>
+        </div>
+      )}
+
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
         </div>
       )}
     </div>
