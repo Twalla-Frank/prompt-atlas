@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./App.css";
 import "./features.css";
+import "./extras.css";
 
 const categories = [
   "All",
@@ -15,7 +16,6 @@ const categories = [
   "Relationships",
   "Wellbeing"
 ];
-
 const prompts = [
   { id: 1, title: "Master a New Skill", category: "Learning", description: "Build a structured learning journey for any skill.", prompt: "Act as an expert learning coach. Help me master [SKILL]. Create a progressive learning roadmap with essential concepts, practical exercises, resources, milestones and ways to measure my progress." },
   { id: 2, title: "Discover Your Potential", category: "Personal Growth", description: "Explore your strengths and unlock your potential.", prompt: "Act as a personal development strategist. Help me identify my strengths, weaknesses, opportunities and unexplored potential. Ask thoughtful questions and develop an actionable growth plan." },
@@ -61,14 +61,52 @@ const prompts = [
   { id: 42, title: "Build a Meaningful Life Vision", category: "Personal Growth", description: "Turn your long-term aspirations into practical goals.", prompt: "Act as a personal development coach. Help me define a meaningful life vision, identify my priorities and translate them into realistic goals and weekly actions." }
 ];
 
+/* ---------- Category pictures and one-line descriptions ---------- */
+const categoryMeta = {
+  "Personal Growth": { q: "mountain,sunrise", tagline: "Know yourself and grow with intention" },
+  "Learning": { q: "library,books", tagline: "Learn faster, remember more" },
+  "Creativity": { q: "painting,art", tagline: "Ideas, stories and images that stand out" },
+  "Career": { q: "office,professional", tagline: "CVs, interviews and your next move" },
+  "Business": { q: "market,entrepreneur", tagline: "Plans, customers and smart decisions" },
+  "Technology": { q: "technology,circuit", tagline: "Understand code, AI and the web" },
+  "Writing": { q: "writing,pen", tagline: "Clear, persuasive words" },
+  "Productivity": { q: "desk,planner", tagline: "Time, focus and better systems" },
+  "Relationships": { q: "friends,conversation", tagline: "Communicate with empathy" },
+  "Wellbeing": { q: "meditation,nature", tagline: "Habits for a balanced life" }
+};
+
+/* ---------- Background pictures: your originals + cities and places ---------- */
+const places = [
+  { name: "Kampala, Uganda", q: "kampala,uganda" },
+  { name: "Nairobi, Kenya", q: "nairobi,skyline" },
+  { name: "Cairo and the Pyramids, Egypt", q: "pyramids,giza" },
+  { name: "Victoria Falls", q: "victoriafalls,waterfall" },
+  { name: "Mount Kilimanjaro, Tanzania", q: "kilimanjaro,mountain" },
+  { name: "Cape Town, South Africa", q: "capetown,tablemountain" },
+  { name: "London, England", q: "london,skyline" },
+  { name: "Paris, France", q: "paris,eiffeltower" },
+  { name: "New York, USA", q: "newyork,skyline" },
+  { name: "Dubai, UAE", q: "dubai,skyline" },
+  { name: "Tokyo, Japan", q: "tokyo,city" },
+  { name: "Taj Mahal, India", q: "tajmahal" },
+  { name: "Sydney, Australia", q: "sydney,operahouse" },
+  { name: "Rio de Janeiro, Brazil", q: "rio,christredeemer" }
+];
+
 const bgImages = [
   "https://picsum.photos/seed/atlas-peaks/1600/900",
   "https://picsum.photos/seed/atlas-coast/1600/900",
   "https://picsum.photos/seed/atlas-forest/1600/900",
   "https://picsum.photos/seed/atlas-city/1600/900",
   "https://picsum.photos/seed/atlas-desert/1600/900",
-  "https://picsum.photos/seed/atlas-sky/1600/900"
+  "https://picsum.photos/seed/atlas-sky/1600/900",
+  ...places.map((p, i) => `https://loremflickr.com/1600/900/${p.q}?lock=${i + 30}`)
 ];
+
+// Names shown in the small caption (the first six pictures have no caption)
+const bgNames = ["", "", "", "", "", "", ...places.map((p) => p.name)];
+
+const thumb = (url) => url.replace("/1600/900", "/240/140");
 
 const defaultSettings = {
   autoBg: true,
@@ -90,21 +128,127 @@ function loadSettings() {
   }
 }
 
+function readCategoryFromHash() {
+  try {
+    const h = decodeURIComponent(window.location.hash);
+    return h.startsWith("#cat-") ? h.slice(5) : null;
+  } catch {
+    return null;
+  }
+}
+
+/* ---------- Opinion generator: builds a long, structured prompt ---------- */
+const purposes = {
+  debate: {
+    label: "Debate and argument",
+    role: "a veteran debate coach and critical-thinking mentor",
+    objective: "Help me defend this opinion in a real debate, and be honest about where it is weak.",
+    deliverable: "A one-minute opening statement, three rebuttals to the strongest counter-arguments, and two questions to ask the other side."
+  },
+  essay: {
+    label: "Essay or speech",
+    role: "an experienced editor who coaches argumentative essays and speeches",
+    objective: "Turn this opinion into a persuasive piece that respects the reader and answers objections.",
+    deliverable: "A thesis sentence, an outline with one piece of evidence per section, and a full first draft of the introduction and conclusion."
+  },
+  business: {
+    label: "Business decision",
+    role: "a senior strategy advisor who has seen many businesses succeed and fail",
+    objective: "Decide whether acting on this opinion is a good business move, and what to do about it.",
+    deliverable: "A decision memo with a clear recommendation, the numbers I should collect first, and a small low-cost test I can run in 30 days."
+  },
+  learning: {
+    label: "Learning and study",
+    role: "a patient tutor who teaches by asking questions before giving answers",
+    objective: "Use this opinion as a starting point to help me understand the topic more deeply.",
+    deliverable: "A reading list by type of source, five questions that test my understanding, and a one-page summary of what experts agree and disagree on."
+  },
+  product: {
+    label: "Product or app idea",
+    role: "a product strategist and user researcher",
+    objective: "Pressure-test this opinion as the basis for a product or app idea.",
+    deliverable: "The riskiest assumptions ranked, five interview questions for real users, and the smallest version of the product I could build first."
+  }
+};
+
+const tones = {
+  plain: "Use plain, friendly language and short sentences. Explain any technical word the first time you use it.",
+  professional: "Use a clear, professional tone suitable for work. Be direct and structured.",
+  academic: "Use a precise, academic tone. Name the relevant theories, schools of thought and kinds of evidence."
+};
+
+function buildOpinionPrompt(o) {
+  const p = purposes[o.purpose];
+  const steps = [
+    "Restate my opinion in its strongest and fairest form. List the hidden assumptions it depends on.",
+    "Make the best case for it: the strongest reasons, the kinds of evidence that support it, and two concrete examples.",
+    "Give the three strongest objections from three different points of view. At least one must come from someone who is affected differently than I am.",
+    "Stress-test it: name any biases or logical fallacies in my reasoning, describe the situations where the opinion fails, and say what evidence would change your conclusion.",
+    "Synthesise: write a refined version of my opinion that survives the objections, and rate your confidence in it from 1 to 10 with a reason."
+  ];
+  if (o.depth !== "standard") {
+    steps.push("Run three scenarios (best case, most likely, worst case) if I act on this opinion, and describe the second-order consequences of each.");
+    steps.push("Compare my opinion with the nearest opposite view and explain which values or priorities cause the disagreement.");
+  }
+  if (o.depth === "expert") {
+    steps.push("Before finalising, list up to three questions you would ask me to remove uncertainty, then answer on the most likely assumptions.");
+    steps.push("Finish with the single strongest argument against your own conclusion.");
+  }
+  const topic = o.topic.trim() ? ` about ${o.topic.trim()}` : "";
+  const audience = o.audience.trim() ? `The result is for: ${o.audience.trim()}.\n` : "";
+  const extra = o.extra.trim() ? `\n- Also: ${o.extra.trim()}` : "";
+  return [
+    `ROLE\nYou are ${p.role}. You reason carefully, disagree respectfully and never flatter me.`,
+    `CONTEXT\nI hold the following opinion${topic}:\n"${o.text.trim()}"\n${audience}Treat my opinion as a serious position to examine, not as a fact and not as something to attack.`,
+    `OBJECTIVE\n${p.objective}`,
+    `THINK THROUGH THESE STEPS IN ORDER\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}`,
+    `FINAL DELIVERABLE\n${p.deliverable}`,
+    `STYLE\n${tones[o.tone]} Use a heading for each step so I can scan the answer.`,
+    `RULES\n- Separate facts from opinions and label anything uncertain.\n- Do not invent statistics, quotes or sources. If you are not sure, say so.\n- If key information is missing, ask me at most three questions first, then continue with clearly stated assumptions.${extra}`,
+    "SELF-CHECK\nBefore you answer, check that you have not simply agreed with me, that each objection is something a thoughtful person would really say, and that the final deliverable is something I can use today."
+  ].join("\n\n");
+}
+
+/* ---------- Picture that falls back to a colour if it cannot load ---------- */
+function CoverImage({ query, w, h, lock }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <div className="cat-cover fallback" />;
+  return (
+    <img
+      className="cat-cover"
+      src={`https://loremflickr.com/${w}/${h}/${query}?lock=${lock}`}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 function App() {
   const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All");
   const [selectedPrompt, setSelectedPrompt] = useState(null);
   const [customPrompt, setCustomPrompt] = useState("");
+  const [fillValues, setFillValues] = useState({});
   const [generatorGoal, setGeneratorGoal] = useState("");
   const [generatedPrompt, setGeneratedPrompt] = useState("");
   const [generatorCategory, setGeneratorCategory] = useState("Personal Growth");
+  const [generatorMode, setGeneratorMode] = useState("simple");
+  const [opinion, setOpinion] = useState({
+    text: "",
+    topic: "",
+    audience: "",
+    purpose: "debate",
+    tone: "plain",
+    depth: "deep",
+    extra: ""
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [showFavourites, setShowFavourites] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [toast, setToast] = useState("");
+  const [openCategory, setOpenCategory] = useState(readCategoryFromHash);
   const [settings, setSettings] = useState(loadSettings);
   const [bgIndex, setBgIndex] = useState(() => loadSettings().bg || 0);
-
   const [favourites, setFavourites] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("prompt-atlas-favourites") || "[]");
@@ -112,7 +256,6 @@ function App() {
       return [];
     }
   });
-
   const [myPrompts, setMyPrompts] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("prompt-atlas-my-prompts") || "[]");
@@ -123,6 +266,8 @@ function App() {
 
   const updateSetting = (key, value) =>
     setSettings((current) => ({ ...current, [key]: value }));
+
+  const setOp = (key, value) => setOpinion((current) => ({ ...current, [key]: value }));
 
   useEffect(() => {
     localStorage.setItem("prompt-atlas-favourites", JSON.stringify(favourites));
@@ -152,6 +297,26 @@ function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  // Category pages use the address bar (#cat-Learning) so the Back button
+  // and shared links work.
+  useEffect(() => {
+    const onHash = () => {
+      const category = readCategoryFromHash();
+      setOpenCategory(category);
+      if (category) {
+        window.scrollTo(0, 0);
+      } else {
+        const id = window.location.hash.slice(1);
+        setTimeout(() => {
+          if (id) document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+          else window.scrollTo(0, 0);
+        }, 60);
+      }
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   const toggleFavourite = (id) => {
     setFavourites((current) =>
       current.includes(id)
@@ -163,27 +328,24 @@ function App() {
   const allPrompts = [...myPrompts, ...prompts];
 
   const filteredPrompts = allPrompts.filter((item) => {
-    const matchesCategory =
-      activeCategory === "All" || item.category === activeCategory;
-
     const matchesSearch =
       item.title.toLowerCase().includes(search.toLowerCase()) ||
       item.description.toLowerCase().includes(search.toLowerCase()) ||
       item.category.toLowerCase().includes(search.toLowerCase());
-
-    return (
-      matchesCategory &&
-      matchesSearch &&
-      (!showFavourites || favourites.includes(item.id))
-    );
+    return matchesSearch && (!showFavourites || favourites.includes(item.id));
   });
 
-  const sortedPrompts = [...filteredPrompts];
-  if (settings.sort === "az") {
-    sortedPrompts.sort((a, b) => a.title.localeCompare(b.title));
-  } else if (settings.sort === "za") {
-    sortedPrompts.sort((a, b) => b.title.localeCompare(a.title));
-  }
+  const sortList = (list) => {
+    const sorted = [...list];
+    if (settings.sort === "az") {
+      sorted.sort((a, b) => a.title.localeCompare(b.title));
+    } else if (settings.sort === "za") {
+      sorted.sort((a, b) => b.title.localeCompare(a.title));
+    }
+    return sorted;
+  };
+
+  const sortedPrompts = sortList(filteredPrompts);
 
   const copyPrompt = async (prompt) => {
     try {
@@ -194,32 +356,54 @@ function App() {
     }
   };
 
+  const copyPageLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setToast("Page link copied");
+    } catch {
+      setToast("Copy failed. Copy the address from your browser bar.");
+    }
+  };
+
   const generatePrompt = () => {
+    if (generatorMode === "opinion") {
+      if (opinion.text.trim().length < 9) {
+        setToast("Write your opinion in at least one full sentence first.");
+        return;
+      }
+      setGeneratedPrompt(buildOpinionPrompt(opinion));
+      return;
+    }
     if (!generatorGoal.trim()) {
       setToast("Describe what you want AI to do first.");
       return;
     }
-
     const result = `Act as an expert in ${generatorCategory}.
 
 Your task:
+
 ${generatorGoal}
 
 Instructions:
+
 1. Understand the objective clearly.
+
 2. Provide accurate and practical guidance.
+
 3. Organise the response into clear sections.
+
 4. Include useful examples where necessary.
+
 5. Make the response detailed and actionable.
 
 Expected result:
-Deliver a high-quality response that directly achieves my objective.`;
 
+Deliver a high-quality response that directly achieves my objective.`;
     setGeneratedPrompt(result);
   };
 
   const saveGenerated = () => {
-    const goal = generatorGoal.trim();
+    const goal = (generatorMode === "opinion" ? opinion.text : generatorGoal).trim();
     const title = goal.length > 45 ? goal.slice(0, 45) + "…" : goal || "My prompt";
     setMyPrompts((current) => [
       {
@@ -246,22 +430,87 @@ Deliver a high-quality response that directly achieves my objective.`;
     updateSetting("bg", index);
   };
 
+  /* Studio: fill-in boxes for [PLACEHOLDERS] */
+  const openStudio = (item) => {
+    setSelectedPrompt(item);
+    setCustomPrompt(item.prompt);
+    setFillValues({});
+  };
+
+  const studioFields = selectedPrompt
+    ? [...new Set([...selectedPrompt.prompt.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]))]
+    : [];
+
+  const updateFill = (key, value) => {
+    const next = { ...fillValues, [key]: value };
+    setFillValues(next);
+    setCustomPrompt(
+      selectedPrompt.prompt.replace(/\[([^\]]+)\]/g, (match, k) =>
+        next[k] && next[k].trim() ? next[k].trim() : match
+      )
+    );
+  };
+
+  const renderCard = (item) => (
+    <article className="prompt-card" key={item.id}>
+      <div className="prompt-card-top">
+        <span className="prompt-category">{item.category}</span>
+        <button
+          className={favourites.includes(item.id) ? "favorite-button saved" : "favorite-button"}
+          onClick={() => toggleFavourite(item.id)}
+          aria-label={favourites.includes(item.id) ? "Remove favourite" : "Add favourite"}
+          title={favourites.includes(item.id) ? "Remove favourite" : "Add favourite"}
+        >
+          {favourites.includes(item.id) ? "♥" : "♡"}
+        </button>
+      </div>
+      <h3>{item.title}</h3>
+      <p>{item.description}</p>
+      <div className="prompt-actions">
+        <button className="copy-button" onClick={() => copyPrompt(item.prompt)}>
+          Copy prompt ↗
+        </button>
+        <button className="studio-button" onClick={() => openStudio(item)}>
+          Open Studio ✦
+        </button>
+        {item.mine && (
+          <button className="delete-button" onClick={() => deleteMine(item.id)}>
+            Delete
+          </button>
+        )}
+      </div>
+    </article>
+  );
+
+  const categoryNames = categories.filter((c) => c !== "All");
+  const categoryIsValid = openCategory && categoryNames.includes(openCategory);
+  const categoryPrompts = categoryIsValid
+    ? sortList(allPrompts.filter((item) => item.category === openCategory))
+    : [];
+  const meta = categoryIsValid ? categoryMeta[openCategory] || { q: "landscape", tagline: "" } : null;
+
+  const prevBg = (bgIndex - 1 + bgImages.length) % bgImages.length;
+  const nextBg = (bgIndex + 1) % bgImages.length;
+
   return (
     <div className="app">
       <div className="bg-layer" aria-hidden="true">
-        {bgImages.map((url, i) => (
-          <div
-            key={url}
-            className={i === bgIndex ? "bg-slide active" : "bg-slide"}
-            style={{ backgroundImage: `url(${url})` }}
-          />
-        ))}
+        {bgImages.map((url, i) =>
+          i === bgIndex || i === prevBg || i === nextBg ? (
+            <div
+              key={url}
+              className={i === bgIndex ? "bg-slide active" : "bg-slide"}
+              style={{ backgroundImage: `url(${url})` }}
+            />
+          ) : null
+        )}
         <div className="bg-overlay" style={{ opacity: settings.dim }} />
       </div>
 
+      {bgNames[bgIndex] && <div className="bg-caption">📍 {bgNames[bgIndex]}</div>}
+
       <nav className="navbar">
         <h2>✦ PROMPT ATLAS</h2>
-
         <button
           className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
@@ -269,12 +518,12 @@ Deliver a high-quality response that directly achieves my objective.`;
         >
           {menuOpen ? "✕" : "☰"}
         </button>
-
         <div className={menuOpen ? "nav-links open" : "nav-links"}>
           <a href="#explore" onClick={() => setMenuOpen(false)}>Discover</a>
           <a href="#categories" onClick={() => setMenuOpen(false)}>Categories</a>
           <a href="#library" onClick={() => setMenuOpen(false)}>Library</a>
           <a href="#generator" onClick={() => setMenuOpen(false)}>Generator</a>
+          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
           <button
             className="settings-toggle"
             onClick={() => {
@@ -287,6 +536,7 @@ Deliver a high-quality response that directly achieves my objective.`;
           <button
             onClick={() => {
               setMenuOpen(false);
+              window.location.hash = "#library";
               document.getElementById("library")?.scrollIntoView({ behavior: "smooth" });
             }}
           >
@@ -295,184 +545,325 @@ Deliver a high-quality response that directly achieves my objective.`;
         </div>
       </nav>
 
-      <main className="hero">
-        <span className="tag">YOUR AI PROMPT DISCOVERY PLATFORM</span>
-
-        <h1>
-          Discover the power of
-          <br />
-          <span>better prompting.</span>
-        </h1>
-
-        <p>
-          Explore powerful AI prompts, unlock creativity
-          and transform the way you think, learn and create.
-        </p>
-
-        <div className="search">
-          <input
-            type="text"
-            placeholder="What do you want to discover today?"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              document.getElementById("library")?.scrollIntoView({ behavior: "smooth" });
-            }}
-          />
-          <button
-            onClick={() =>
-              document.getElementById("library")?.scrollIntoView({ behavior: "smooth" })
-            }
-          >
-            Discover →
-          </button>
-        </div>
-
-        <div className="stats">
-          <div><strong>{allPrompts.length}</strong><small>Ready-to-use prompts</small></div>
-          <div><strong>10</strong><small>Life Explorer categories</small></div>
-          <div><strong>∞</strong><small>Possibilities</small></div>
-        </div>
-      </main>
-
-      <section id="generator" className="generator-section">
-        <div className="section-heading">
-          <span className="tag">YOUR PERSONAL AI PROMPT BUILDER</span>
-          <h2>Turn your ideas into powerful prompts.</h2>
-          <p>Describe what you want to achieve. Prompt Atlas will structure your idea into a ready-to-use prompt.</p>
-        </div>
-
-        <div className="generator-box">
-          <label>Choose a category</label>
-          <select
-            value={generatorCategory}
-            onChange={(e) => setGeneratorCategory(e.target.value)}
-          >
-            {categories.filter((category) => category !== "All").map((category) => (
-              <option key={category} value={category}>{category}</option>
-            ))}
-          </select>
-
-          <label>What do you want AI to help you achieve?</label>
-          <textarea
-            value={generatorGoal}
-            onChange={(e) => setGeneratorGoal(e.target.value)}
-            placeholder="Example: Help me create a business plan for an online clothing store..."
-            rows="5"
-          />
-
-          <button className="generate-button" onClick={generatePrompt}>
-            ✦ Generate my prompt
-          </button>
-
-          {generatedPrompt && (
-            <div className="generated-result">
-              <h3>Your generated prompt</h3>
-              <pre>{generatedPrompt}</pre>
-              <div className="result-actions">
-                <button onClick={() => copyPrompt(generatedPrompt)}>
-                  Copy generated prompt ↗
-                </button>
-                <button className="studio-button" onClick={saveGenerated}>
-                  Save to my library
-                </button>
+      {openCategory ? (
+        <section className="category-page">
+          {categoryIsValid ? (
+            <>
+              <div className="category-banner">
+                <CoverImage query={meta.q} w={1600} h={600} lock={categoryNames.indexOf(openCategory) + 60} />
+                <div className="category-banner-text">
+                  <a className="back-link" href="#categories">← All categories</a>
+                  <span className="tag">CATEGORY</span>
+                  <h1>{openCategory}</h1>
+                  <p>{meta.tagline}</p>
+                  <div className="result-actions">
+                    <button onClick={copyPageLink}>Copy page link</button>
+                    <a className="gen-link" href="#generator">Build your own prompt</a>
+                  </div>
+                </div>
               </div>
+              <div className="category-body">
+                <div className="prompt-grid">{categoryPrompts.map(renderCard)}</div>
+                {categoryPrompts.length === 0 && (
+                  <p className="empty">No prompts in this category yet.</p>
+                )}
+                <div className="more-categories">
+                  <h3>More categories</h3>
+                  <div className="category-list">
+                    {categoryNames
+                      .filter((c) => c !== openCategory)
+                      .map((c) => (
+                        <a key={c} className="category" href={`#cat-${encodeURIComponent(c)}`}>
+                          {c}
+                        </a>
+                      ))}
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="category-body">
+              <h2>Category not found</h2>
+              <p className="empty">That category does not exist.</p>
+              <a className="back-link" href="#categories">← Back to all categories</a>
             </div>
           )}
-        </div>
-      </section>
+        </section>
+      ) : (
+        <>
+          <main className="hero">
+            <span className="tag">YOUR AI PROMPT DISCOVERY PLATFORM</span>
+            <h1>
+              Discover the power of
+              <br />
+              <span>better prompting.</span>
+            </h1>
+            <p>
+              Explore powerful AI prompts, unlock creativity
+              and transform the way you think, learn and create.
+            </p>
+            <div className="search">
+              <input
+                type="text"
+                placeholder="What do you want to discover today?"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  document.getElementById("library")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              />
+              <button
+                onClick={() =>
+                  document.getElementById("library")?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                Discover →
+              </button>
+            </div>
+            <div className="stats">
+              <div><strong>{allPrompts.length}</strong><small>Ready-to-use prompts</small></div>
+              <div><strong>10</strong><small>Life Explorer categories</small></div>
+              <div><strong>∞</strong><small>Possibilities</small></div>
+            </div>
+            <div className="byline">
+              Created by <strong>Twalla Frank Cheruto</strong>
+            </div>
+          </main>
 
-      <section id="explore">
-        <span className="tag">DISCOVER → SHAPE → TAKE ACTION</span>
-        <h2>Ideas deserve better prompts.</h2>
-        <p>Find the right starting point for your next great idea.</p>
-      </section>
-
-      <section id="categories" className="library">
-        <div className="section-heading">
-          <span className="tag">EXPLORE YOUR WORLD</span>
-          <h2>Explore by category</h2>
-          <p>Choose an area and discover new possibilities.</p>
-        </div>
-
-        <div className="category-list">
-          {categories.map((category) => (
-            <button
-              key={category}
-              className={activeCategory === category ? "category active" : "category"}
-              onClick={() => setActiveCategory(category)}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-
-        <div id="library" className="section-heading prompt-heading">
-          <h2>{showFavourites ? "Your Favourite Prompts" : "Discover prompts"}</h2>
-          <p>Curated starting points for better thinking and better results.</p>
-
-          <button
-            className={showFavourites ? "favourites-filter active" : "favourites-filter"}
-            onClick={() => setShowFavourites(!showFavourites)}
-          >
-            ♥ Favourites ({favourites.length})
-          </button>
-        </div>
-
-        <div className="prompt-grid">
-          {sortedPrompts.map((item) => (
-            <article className="prompt-card" key={item.id}>
-              <div className="prompt-card-top">
-                <span className="prompt-category">{item.category}</span>
-
+          <section id="generator" className="generator-section">
+            <div className="section-heading">
+              <span className="tag">YOUR PERSONAL AI PROMPT BUILDER</span>
+              <h2>Turn your ideas into powerful prompts.</h2>
+              <p>Describe what you want to achieve, or share an opinion and get a deep, structured prompt built around it.</p>
+            </div>
+            <div className="generator-box">
+              <div className="segmented mode-switch">
                 <button
-                  className={favourites.includes(item.id) ? "favorite-button saved" : "favorite-button"}
-                  onClick={() => toggleFavourite(item.id)}
-                  aria-label={favourites.includes(item.id) ? "Remove favourite" : "Add favourite"}
-                  title={favourites.includes(item.id) ? "Remove favourite" : "Add favourite"}
+                  className={generatorMode === "simple" ? "seg active" : "seg"}
+                  onClick={() => setGeneratorMode("simple")}
                 >
-                  {favourites.includes(item.id) ? "♥" : "♡"}
+                  Quick prompt
+                </button>
+                <button
+                  className={generatorMode === "opinion" ? "seg active" : "seg"}
+                  onClick={() => setGeneratorMode("opinion")}
+                >
+                  From my opinion
                 </button>
               </div>
 
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
+              <label>Choose a category</label>
+              <select
+                value={generatorCategory}
+                onChange={(e) => setGeneratorCategory(e.target.value)}
+              >
+                {categories.filter((category) => category !== "All").map((category) => (
+                  <option key={category} value={category}>{category}</option>
+                ))}
+              </select>
 
-              <div className="prompt-actions">
-                <button
-                  className="copy-button"
-                  onClick={() => copyPrompt(item.prompt)}
-                >
-                  Copy prompt ↗
-                </button>
+              {generatorMode === "simple" ? (
+                <>
+                  <label>What do you want AI to help you achieve?</label>
+                  <textarea
+                    value={generatorGoal}
+                    onChange={(e) => setGeneratorGoal(e.target.value)}
+                    placeholder="Example: Help me create a business plan for an online clothing store..."
+                    rows="5"
+                  />
+                </>
+              ) : (
+                <>
+                  <label>Your opinion</label>
+                  <textarea
+                    value={opinion.text}
+                    onChange={(e) => setOp("text", e.target.value)}
+                    placeholder="Example: Small shops in Kampala should accept mobile money only and stop handling cash."
+                    rows="5"
+                  />
+                  <div className="op-grid">
+                    <div>
+                      <label>Topic (optional)</label>
+                      <input
+                        type="text"
+                        value={opinion.topic}
+                        onChange={(e) => setOp("topic", e.target.value)}
+                        placeholder="e.g. mobile money for small shops"
+                      />
+                    </div>
+                    <div>
+                      <label>Who is it for? (optional)</label>
+                      <input
+                        type="text"
+                        value={opinion.audience}
+                        onChange={(e) => setOp("audience", e.target.value)}
+                        placeholder="e.g. my class, my customers, myself"
+                      />
+                    </div>
+                    <div>
+                      <label>What do you want to do with it?</label>
+                      <select value={opinion.purpose} onChange={(e) => setOp("purpose", e.target.value)}>
+                        {Object.entries(purposes).map(([key, value]) => (
+                          <option key={key} value={key}>{value.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label>Tone</label>
+                      <select value={opinion.tone} onChange={(e) => setOp("tone", e.target.value)}>
+                        <option value="plain">Plain and friendly</option>
+                        <option value="professional">Professional</option>
+                        <option value="academic">Academic</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>How deep?</label>
+                      <select value={opinion.depth} onChange={(e) => setOp("depth", e.target.value)}>
+                        <option value="standard">Standard (5 steps)</option>
+                        <option value="deep">Deep (7 steps)</option>
+                        <option value="expert">Expert (9 steps)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label>Extra instruction (optional)</label>
+                      <input
+                        type="text"
+                        value={opinion.extra}
+                        onChange={(e) => setOp("extra", e.target.value)}
+                        placeholder="e.g. use examples from East Africa"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
 
-                <button
-                  className="studio-button"
-                  onClick={() => {
-                    setSelectedPrompt(item);
-                    setCustomPrompt(item.prompt);
-                  }}
-                >
-                  Open Studio ✦
-                </button>
+              <button className="generate-button" onClick={generatePrompt}>
+                ✦ Generate my prompt
+              </button>
 
-                {item.mine && (
-                  <button
-                    className="delete-button"
-                    onClick={() => deleteMine(item.id)}
+              {generatedPrompt && (
+                <div className="generated-result">
+                  <h3>Your generated prompt</h3>
+                  <pre>{generatedPrompt}</pre>
+                  <div className="result-actions">
+                    <button onClick={() => copyPrompt(generatedPrompt)}>
+                      Copy generated prompt ↗
+                    </button>
+                    <button className="studio-button" onClick={saveGenerated}>
+                      Save to my library
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section id="explore">
+            <span className="tag">DISCOVER → SHAPE → TAKE ACTION</span>
+            <h2>Ideas deserve better prompts.</h2>
+            <p>Find the right starting point for your next great idea.</p>
+          </section>
+
+          <section id="categories" className="library">
+            <div className="section-heading">
+              <span className="tag">EXPLORE YOUR WORLD</span>
+              <h2>Explore by category</h2>
+              <p>Choose an area to open its own page of prompts.</p>
+            </div>
+
+            <div className="category-grid">
+              {categoryNames.map((category, i) => {
+                const m = categoryMeta[category] || { q: "landscape", tagline: "" };
+                const count = allPrompts.filter((item) => item.category === category).length;
+                return (
+                  <a
+                    key={category}
+                    className="cat-box"
+                    href={`#cat-${encodeURIComponent(category)}`}
                   >
-                    Delete
-                  </button>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
+                    <CoverImage query={m.q} w={720} h={900} lock={i + 10} />
+                    <div className="cat-box-label">
+                      <h3>{category}</h3>
+                      <p>{m.tagline}</p>
+                      <span className="cat-count">{count} prompts</span>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
 
-        {sortedPrompts.length === 0 && (
-          <p className="empty">No prompts found. Try another search.</p>
-        )}
-      </section>
+            <div id="library" className="section-heading prompt-heading">
+              <h2>{showFavourites ? "Your Favourite Prompts" : "Discover prompts"}</h2>
+              <p>Curated starting points for better thinking and better results.</p>
+              <button
+                className={showFavourites ? "favourites-filter active" : "favourites-filter"}
+                onClick={() => setShowFavourites(!showFavourites)}
+              >
+                ♥ Favourites ({favourites.length})
+              </button>
+            </div>
+
+            <div className="prompt-grid">{sortedPrompts.map(renderCard)}</div>
+
+            {sortedPrompts.length === 0 && (
+              <p className="empty">No prompts found. Try another search.</p>
+            )}
+          </section>
+
+          <section id="about" className="about-section">
+            <div className="section-heading">
+              <span className="tag">ABOUT PROMPT ATLAS</span>
+              <h2>A free library of prompts, built to be used.</h2>
+              <p>Prompt Atlas helps you start better conversations with AI: find a prompt, shape it to your situation and paste it into the AI tool you use.</p>
+            </div>
+            <div className="about-grid">
+              <div className="about-card creator-card">
+                <div className="avatar" aria-hidden="true">TF</div>
+                <h3>Twalla Frank Cheruto</h3>
+                <p className="role">Creator and developer of Prompt Atlas</p>
+                <p>
+                  <a href="https://github.com/Twalla-Frank" target="_blank" rel="noreferrer">
+                    github.com/Twalla-Frank
+                  </a>
+                </p>
+                {/* To add your email or social links, add a line like this:
+                    <p><a href="mailto:you@example.com">you@example.com</a></p> */}
+              </div>
+              <div className="about-card">
+                <h3>How to use it</h3>
+                <ol>
+                  <li>Search or open a category.</li>
+                  <li>Tap Open Studio and fill in the boxes for your details.</li>
+                  <li>Copy the prompt and paste it into your AI tool.</li>
+                </ol>
+              </div>
+              <div className="about-card">
+                <h3>Tips for better answers</h3>
+                <ul>
+                  <li>Give the AI your real situation: place, budget, audience.</li>
+                  <li>Ask it to show its steps, then ask follow-up questions.</li>
+                  <li>Check facts, numbers and sources before you rely on them.</li>
+                </ul>
+              </div>
+              <div className="about-card">
+                <h3>Good to know</h3>
+                <ul>
+                  <li>Favourites, saved prompts and settings are kept on this device only.</li>
+                  <li>Change the theme and background in Settings.</li>
+                  <li>The generator runs in your browser and sends nothing anywhere.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+
+      <footer className="site-footer">
+        <p>✦ Prompt Atlas · Created by <strong>Twalla Frank Cheruto</strong></p>
+        <p>
+          <a href="https://github.com/Twalla-Frank/prompt-atlas" target="_blank" rel="noreferrer">Source on GitHub</a>
+        </p>
+      </footer>
 
       {selectedPrompt && (
         <div className="studio-overlay">
@@ -483,37 +874,49 @@ Deliver a high-quality response that directly achieves my objective.`;
             >
               ✕
             </button>
-
             <span className="tag">PROMPT ATLAS STUDIO</span>
-
             <h2>{selectedPrompt.title}</h2>
-
             <p>
               Personalise this prompt to match your goals.
               Shape your ideas into powerful instructions.
             </p>
-
+            {studioFields.length > 0 && (
+              <>
+                <label>FILL IN THE BLANKS</label>
+                <div className="fill-grid">
+                  {studioFields.map((key) => (
+                    <input
+                      key={key}
+                      type="text"
+                      value={fillValues[key] || ""}
+                      onChange={(e) => updateFill(key, e.target.value)}
+                      placeholder={key}
+                      aria-label={key}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
             <label>YOUR CUSTOM PROMPT</label>
-
             <textarea
               value={customPrompt}
               onChange={(e) => setCustomPrompt(e.target.value)}
               rows={10}
             />
-
             <div className="studio-actions">
               <button onClick={() => copyPrompt(customPrompt)}>
                 Copy customised prompt
               </button>
-
               <button
                 className="studio-button"
-                onClick={() => setCustomPrompt(selectedPrompt.prompt)}
+                onClick={() => {
+                  setCustomPrompt(selectedPrompt.prompt);
+                  setFillValues({});
+                }}
               >
                 Reset
               </button>
             </div>
-
             <small>DISCOVER. SHAPE. TAKE ACTION.</small>
           </div>
         </div>
@@ -534,9 +937,7 @@ Deliver a high-quality response that directly achieves my objective.`;
             >
               ✕
             </button>
-
             <h2>Settings</h2>
-
             <div className="setting-row">
               <label>Theme</label>
               <div className="segmented">
@@ -554,7 +955,6 @@ Deliver a high-quality response that directly achieves my objective.`;
                 </button>
               </div>
             </div>
-
             <div className="setting-row">
               <label className="check-label">
                 <input
@@ -565,7 +965,6 @@ Deliver a high-quality response that directly achieves my objective.`;
                 Change background picture automatically
               </label>
             </div>
-
             {settings.autoBg ? (
               <div className="setting-row">
                 <label>Change every</label>
@@ -587,15 +986,15 @@ Deliver a high-quality response that directly achieves my objective.`;
                     <button
                       key={url}
                       className={i === bgIndex ? "bg-thumb active" : "bg-thumb"}
-                      style={{ backgroundImage: `url(${url})` }}
+                      style={{ backgroundImage: `url(${thumb(url)})` }}
                       onClick={() => chooseBackground(i)}
-                      aria-label={`Background ${i + 1}`}
+                      aria-label={bgNames[i] ? `Background: ${bgNames[i]}` : `Background ${i + 1}`}
+                      title={bgNames[i] || `Background ${i + 1}`}
                     />
                   ))}
                 </div>
               </div>
             )}
-
             <div className="setting-row">
               <label>
                 Background dimming ({Math.round(settings.dim * 100)}%)
@@ -612,7 +1011,6 @@ Deliver a high-quality response that directly achieves my objective.`;
                 Higher keeps the text easier to read over the pictures.
               </small>
             </div>
-
             <div className="setting-row">
               <label>Sort prompts</label>
               <select
@@ -624,7 +1022,6 @@ Deliver a high-quality response that directly achieves my objective.`;
                 <option value="za">Z to A</option>
               </select>
             </div>
-
             <button
               className="studio-button reset-settings"
               onClick={() => {
