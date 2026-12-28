@@ -1,19 +1,15 @@
 /* PROMPT ATLAS - FULL LAYOUT */
-
 .app {
   min-height: 100vh;
 }
-
 .nav-links {
   display: flex;
   align-items: center;
   gap: 22px;
 }
-
 .nav-links a {
   font-size: 14px;
 }
-
 .menu-toggle {
   display: none;
   background: transparent;
@@ -23,37 +19,30 @@
   padding: 9px 13px;
   font-size: 22px;
 }
-
 section {
   scroll-margin-top: 80px;
 }
-
 .section-heading {
   text-align: center;
   margin-bottom: 40px;
 }
-
 .section-heading h2 {
   font-size: clamp(30px, 5vw, 43px);
   margin: 15px 0;
   letter-spacing: -1.5px;
 }
-
 .section-heading p {
   color: #929bb2;
   line-height: 1.7;
   max-width: 620px;
   margin: 0 auto;
 }
-
 /* GENERATOR */
-
 .generator-section {
   max-width: 950px;
   margin: 40px auto;
   padding: 60px 25px;
 }
-
 .generator-box {
   max-width: 760px;
   margin: 35px auto 0;
@@ -62,18 +51,15 @@ section {
   border: 1px solid #ffffff20;
   border-radius: 20px;
 }
-
 .generator-box label {
   display: block;
   color: #c5c9dc;
   margin: 20px 0 10px;
   font-size: 14px;
 }
-
 .generator-box label:first-child {
   margin-top: 0;
 }
-
 .generator-box select,
 .generator-box textarea {
   display: block;
@@ -86,23 +72,19 @@ section {
   font: inherit;
   outline: none;
 }
-
 .generator-box textarea {
   resize: vertical;
   line-height: 1.6;
 }
-
 .generator-box select:focus,
 .generator-box textarea:focus {
   border-color: #8b5cf6;
 }
-
 .generate-button {
   margin-top: 22px;
   padding: 14px 24px;
   font-weight: 600;
 }
-
 .generated-result {
   margin-top: 30px;
   padding: 24px;
@@ -110,12 +92,10 @@ section {
   border: 1px solid #8b5cf644;
   border-radius: 12px;
 }
-
 .generated-result h3 {
   margin: 0 0 15px;
   color: #c4b5fd;
 }
-
 .generated-result pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -124,19 +104,15 @@ section {
   line-height: 1.7;
   margin: 0 0 20px;
 }
-
 /* LIBRARY */
-
 #explore h2 {
   letter-spacing: -1px;
 }
-
 .library {
   max-width: 1200px;
   margin: auto;
   padding: 70px 25px 120px;
 }
-
 .category-list {
   display: flex;
   justify-content: center;
@@ -144,7 +120,6 @@ section {
   gap: 12px;
   margin-bottom: 70px;
 }
-
 .category {
   background: #151a2c;
   border: 1px solid #ffffff18;
@@ -153,21 +128,17 @@ section {
   border-radius: 30px;
   font-size: 13px;
 }
-
 .category.active {
   background: linear-gradient(135deg, #7457ff, #a855f7);
   color: white;
   border-color: transparent;
 }
-
 .category:hover {
   border-color: #a78bfa;
 }
-
 .prompt-heading {
   margin-bottom: 35px;
 }
-
 .favourites-filter {
   margin-top: 14px;
   padding: 10px 17px;
@@ -176,19 +147,16 @@ section {
   background: transparent;
   color: #d7dcf0;
 }
-
 .favourites-filter.active {
   background: #5142a8;
   border-color: #7564db;
   color: white;
 }
-
 .prompt-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 22px;
 }
-
 .prompt-card {
   background: linear-gradient(145deg, #171d32, #101526);
   border: 1px solid #ffffff14;
@@ -200,19 +168,16 @@ section {
   align-items: stretch;
   transition: transform 0.3s, border-color 0.3s;
 }
-
 .prompt-card:hover {
   transform: translateY(-7px);
   border-color: #8b5cf6;
 }
-
 .prompt-card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
 }
-
 .prompt-category {
   color: #b9a7ff;
   background: #8b5cf622;
@@ -220,7 +185,6 @@ section {
   border-radius: 20px;
   font-size: 11px;
 }
-
 .favorite-button {
   width: 36px;
   height: 36px;
@@ -232,38 +196,32 @@ section {
   color: #aab1c5;
   border-radius: 50%;
 }
-
 .favorite-button:hover,
 .favorite-button.saved {
   color: #ff6485;
   border-color: #ff6485;
   background: #ff648520;
 }
-
 .prompt-card h3 {
   font-size: 19px;
   margin: 0 0 12px;
 }
-
 .prompt-card p {
   color: #929bb2;
   line-height: 1.7;
   font-size: 13px;
   margin: 0 0 22px;
 }
-
 .prompt-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
   margin-top: auto;
 }
-
 .copy-button {
   font-size: 12px;
   padding: 10px 15px;
 }
-
 .studio-button {
   background: #242b42;
   border: 1px solid #8b5cf655;
@@ -271,15 +229,12 @@ section {
   padding: 10px 15px;
   font-size: 12px;
 }
-
 .empty {
   text-align: center;
   color: #aeb7d0;
   padding: 40px;
 }
-
 /* STUDIO POPUP */
-
 .studio-overlay {
   position: fixed;
   inset: 0;
@@ -291,7 +246,6 @@ section {
   background: rgba(3, 7, 18, 0.85);
   backdrop-filter: blur(12px);
 }
-
 .studio-panel {
   position: relative;
   width: 100%;
@@ -305,17 +259,14 @@ section {
   color: #f8fafc;
   box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
 }
-
 .studio-panel h2 {
   margin: 18px 0 10px;
   font-size: 30px;
 }
-
 .studio-panel p {
   color: #a1a1aa;
   line-height: 1.7;
 }
-
 .studio-panel label {
   display: block;
   margin: 25px 0 10px;
@@ -324,7 +275,6 @@ section {
   font-weight: 700;
   letter-spacing: 1.5px;
 }
-
 .studio-panel textarea {
   display: block;
   width: 100%;
@@ -337,12 +287,10 @@ section {
   line-height: 1.7;
   resize: vertical;
 }
-
 .studio-panel textarea:focus {
   outline: none;
   border-color: #8b5cf6;
 }
-
 .close-studio {
   position: absolute;
   top: 18px;
@@ -352,41 +300,33 @@ section {
   color: #d1d5db;
   font-size: 22px;
 }
-
 .studio-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 20px;
 }
-
 .studio-panel small {
   display: block;
   margin-top: 25px;
   color: #818cf8;
   letter-spacing: 1px;
 }
-
 /* TABLET */
-
 @media (max-width: 850px) {
   .prompt-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
-
 /* PHONE */
-
 @media (max-width: 700px) {
   .navbar {
     flex-wrap: wrap;
   }
-
   .menu-toggle {
     display: block;
     margin-left: auto;
   }
-
   .nav-links {
     display: none;
     width: 100%;
@@ -395,45 +335,36 @@ section {
     gap: 16px;
     padding: 20px 0 8px;
   }
-
   .nav-links.open {
     display: flex;
   }
-
   .nav-links a,
   .nav-links button {
     width: 100%;
     text-align: center;
   }
 }
-
 @media (max-width: 550px) {
   .hero {
     padding: 65px 18px 45px;
   }
-
   .search {
     flex-direction: column;
   }
-
   .stats {
     flex-wrap: wrap;
     gap: 20px;
   }
-
   .generator-section,
   .library {
     padding: 45px 16px;
   }
-
   .generator-box {
     padding: 22px 16px;
   }
-
   .prompt-grid {
     grid-template-columns: 1fr;
   }
-
   .studio-panel {
     padding: 26px 18px;
   }
